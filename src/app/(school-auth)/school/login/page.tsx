@@ -8,6 +8,8 @@ import { getSchoolFromHost } from "@/lib/tenant/school";
 import { resolveImageUrl } from "@/lib/storage/object-storage";
 import { getMaintenanceSettings } from "@/lib/services/maintenance.service";
 
+export const dynamic = "force-dynamic";
+
 export default async function SchoolLoginPage() {
   const maintenance = await getMaintenanceSettings();
 
