@@ -88,7 +88,7 @@ export default function PlatformMobileNavigation({
               aria-label="Mobile platform navigation"
               className="flex-1 overflow-y-auto px-4 py-6"
             >
-              <PlatformNavigationMenu onNavigate={() => setIsOpen(false)} />
+              <PlatformNavigationMenu role={role} onNavigate={() => setIsOpen(false)} />
 
               <div className="mt-4">
                 <p className="mb-2 px-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">

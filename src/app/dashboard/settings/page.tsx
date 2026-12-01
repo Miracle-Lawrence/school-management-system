@@ -28,7 +28,8 @@ async function uploadPlatformLogo(formData: FormData) {
 async function savePlatformSettings(formData: FormData) {
   "use server";
 
-  await requireRole(["PLATFORM_OWNER", "PLATFORM_ADMIN"]);
+  const session = await requireRole(["PLATFORM_OWNER", "PLATFORM_ADMIN"]);
+  const isPlatformOwner = session.user.role === "PLATFORM_OWNER";
 
   const platformName = String(formData.get("platformName") ?? "").trim();
   const supportEmail = String(formData.get("supportEmail") ?? "")
@@ -42,6 +43,33 @@ async function savePlatformSettings(formData: FormData) {
   const maintenanceMessage = String(
     formData.get("maintenanceMessage") ?? "",
   ).trim();
+
+  let commissionRateValue: string | undefined;
+
+  if (isPlatformOwner) {
+    const rawCommissionRate = String(
+      formData.get("commissionRate") ?? "",
+    ).trim();
+
+    if (!/^\d+(?:\.\d{1,2})?$/.test(rawCommissionRate)) {
+      throw new Error(
+        "Commission rate must be a number with no more than two decimal places.",
+      );
+    }
+
+    const [wholePart, fractionPart = ""] = rawCommissionRate.split(".");
+    const rateHundredths =
+      Number(wholePart) * 100 + Number(fractionPart.padEnd(2, "0"));
+
+    if (!Number.isSafeInteger(rateHundredths) || rateHundredths > 10000) {
+      throw new Error("Commission rate must be between 0 and 100 percent.");
+    }
+
+    commissionRateValue =
+      `${Math.floor(rateHundredths / 100)}.${(rateHundredths % 100)
+        .toString()
+        .padStart(2, "0")}`;
+  }
 
   if (platformName.length < 2 || platformName.length > 100) {
     throw new Error("Platform name must be between 2 and 100 characters.");
@@ -71,7 +99,7 @@ async function savePlatformSettings(formData: FormData) {
     throw new Error("Select a supported timezone.");
   }
 
-  if (maintenanceMessage.length > 1000) {
+  if (isPlatformOwner && maintenanceMessage.length > 1000) {
     throw new Error("Maintenance message cannot exceed 1,000 characters.");
   }
 
@@ -85,8 +113,15 @@ async function savePlatformSettings(formData: FormData) {
     defaultCurrency,
     defaultTimezone,
     registrationEnabled,
-    maintenanceMode,
-    maintenanceMessage: maintenanceMessage || null,
+    maintenanceMode: isPlatformOwner
+      ? maintenanceMode
+      : (currentSettings?.maintenanceMode ?? false),
+    maintenanceMessage: isPlatformOwner
+      ? maintenanceMessage || null
+      : (currentSettings?.maintenanceMessage ?? null),
+    commissionRate: isPlatformOwner
+      ? (commissionRateValue ?? "0.00")
+      : String(currentSettings?.commissionRate ?? "0.00"),
     updatedAt: new Date().toISOString(),
   };
 
@@ -116,7 +151,8 @@ export default async function PlatformSettingsPage({
 }: {
   searchParams: Promise<{ saved?: string; logoSaved?: string }>;
 }) {
-  await requireRole(["PLATFORM_OWNER", "PLATFORM_ADMIN"]);
+  const session = await requireRole(["PLATFORM_OWNER", "PLATFORM_ADMIN"]);
+  const isPlatformOwner = session.user.role === "PLATFORM_OWNER";
 
   const params = await searchParams;
   const settingsList = await db.orm.public.PlatformSetting.all();
@@ -136,6 +172,7 @@ export default async function PlatformSettingsPage({
   const website = settings?.website ?? "";
   const businessAddress = settings?.businessAddress ?? "";
   const invoiceFooterText = settings?.invoiceFooterText ?? "";
+  const commissionRate = String(settings?.commissionRate ?? "0.00");
   const logoUrl = await resolvePlatformImageUrl(settings?.logoUrl);
 
   return (
@@ -340,11 +377,11 @@ export default async function PlatformSettingsPage({
                   required
                   className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                 >
-                  <option value="NGN">NGN — Nigerian Naira</option>
-                  <option value="USD">USD — US Dollar</option>
-                  <option value="GBP">GBP — British Pound</option>
-                  <option value="EUR">EUR — Euro</option>
-                  <option value="CAD">CAD — Canadian Dollar</option>
+                  <option value="NGN">NGN - Nigerian Naira</option>
+                  <option value="USD">USD - US Dollar</option>
+                  <option value="GBP">GBP - British Pound</option>
+                  <option value="EUR">EUR - Euro</option>
+                  <option value="CAD">CAD - Canadian Dollar</option>
                 </select>
               </label>
 
@@ -357,9 +394,9 @@ export default async function PlatformSettingsPage({
                   className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-normal outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                 >
                   <option value="Africa/Lagos">
-                    Africa/Lagos — West Africa
+                    Africa/Lagos - West Africa
                   </option>
-                  <option value="UTC">UTC — Coordinated Universal Time</option>
+                  <option value="UTC">UTC - Coordinated Universal Time</option>
                   <option value="Europe/London">Europe/London</option>
                   <option value="America/New_York">America/New_York</option>
                 </select>
@@ -372,8 +409,7 @@ export default async function PlatformSettingsPage({
               Platform controls
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Configure whether new school registrations are permitted and
-              whether maintenance mode should be enabled.
+              Configure general platform preferences and control new school registrations. Maintenance controls are reserved for the platform owner.
             </p>
 
             <div className="mt-5 space-y-4">
@@ -395,7 +431,26 @@ export default async function PlatformSettingsPage({
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-4 rounded-xl border border-amber-200 bg-amber-50/50 p-4 transition hover:bg-amber-50">
+              {isPlatformOwner && (
+                <>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    Platform Admin commission rate (%)
+                    <input
+                      type="number"
+                      name="commissionRate"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      required
+                      defaultValue={commissionRate}
+                      className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-normal outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                    />
+                    <span className="mt-1 block text-xs font-normal text-slate-500">
+                      Percentage earned by the referring Platform Admin on confirmed platform subscription payments. Changes apply to future payments; existing commission records keep their original rate.
+                    </span>
+                  </label>
+
+                  <label className="flex cursor-pointer items-start gap-4 rounded-xl border border-amber-200 bg-amber-50/50 p-4 transition hover:bg-amber-50">
                 <input
                   type="checkbox"
                   name="maintenanceMode"
@@ -407,8 +462,7 @@ export default async function PlatformSettingsPage({
                     Maintenance mode
                   </span>
                   <span className="mt-1 block text-sm text-slate-600">
-                    Save the platform&apos;s maintenance state for use by
-                    maintenance handling logic.
+                    When enabled, non-owner users are redirected to the maintenance page and protected API requests are temporarily blocked.
                   </span>
                 </span>
               </label>
@@ -425,9 +479,10 @@ export default async function PlatformSettingsPage({
                 />
                 <span className="mt-1 block text-xs font-normal text-slate-500">
                   Up to 1,000 characters. This message is stored but is not
-                  displayed to users automatically yet.
-                </span>
-              </label>
+                  shown to users on the maintenance page while maintenance mode is enabled.</span>
+                </label>
+                </>
+              )}
             </div>
           </div>
 
@@ -448,9 +503,7 @@ export default async function PlatformSettingsPage({
       <section className="rounded-xl border border-blue-100 bg-blue-50/70 p-5">
         <h2 className="text-sm font-bold text-slate-900">Configuration note</h2>
         <p className="mt-1 text-sm leading-6 text-slate-600">
-          These settings are persisted for future platform use. Registration
-          restrictions and maintenance mode will only affect users once their
-          respective application workflows are connected to these settings.
+          Maintenance mode is enforced across protected pages and APIs. Essential payment webhooks and scheduled background jobs remain operational. The platform owner retains access to the platform.
         </p>
       </section>
     </div>

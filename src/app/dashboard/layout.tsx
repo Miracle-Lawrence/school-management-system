@@ -54,7 +54,7 @@ export default async function DashboardLayout({
             aria-label="Platform navigation"
             className="flex-1 overflow-y-auto px-4 pb-6"
           >
-            <PlatformNavigationMenu />
+            <PlatformNavigationMenu role={session.user.role} />
 
             <div className="mt-4">
               <p className="mb-2 px-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">

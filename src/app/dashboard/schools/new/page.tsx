@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
+import { requireRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 import { hashPassword } from "@/lib/auth/password";
 import { createSchoolSchema } from "@/lib/validation/school";
@@ -10,14 +10,7 @@ import { createSchoolOwnerSchema } from "@/lib/validation/school-owner";
 async function createSchool(formData: FormData) {
   "use server";
 
-  const session = await auth();
-
-  if (
-    !session?.user ||
-    !["PLATFORM_OWNER", "PLATFORM_ADMIN"].includes(session.user.role)
-  ) {
-    throw new Error("Unauthorized.");
-  }
+  await requireRole(["PLATFORM_OWNER"]);
 
   const schoolResult = createSchoolSchema.safeParse({
     name: formData.get("name"),
@@ -51,6 +44,36 @@ async function createSchool(formData: FormData) {
   const schoolData = schoolResult.data;
   const ownerData = ownerResult.data;
 
+  const referralAdminValue = formData.get("referredByAdminId");
+  let referralAdminId: number | null = null;
+  let referralAdmin = null;
+
+  if (
+    typeof referralAdminValue === "string" &&
+    referralAdminValue.trim() !== ""
+  ) {
+    if (!/^\d+$/.test(referralAdminValue)) {
+      throw new Error("Invalid referral administrator.");
+    }
+
+    referralAdminId = Number(referralAdminValue);
+
+    if (!Number.isSafeInteger(referralAdminId) || referralAdminId <= 0) {
+      throw new Error("Invalid referral administrator.");
+    }
+
+    referralAdmin = await db.orm.public.User.where((user) =>
+      user.id.eq(referralAdminId!),
+    ).first();
+
+    if (
+      !referralAdmin ||
+      referralAdmin.role !== "PLATFORM_ADMIN" ||
+      !referralAdmin.isActive
+    ) {
+      throw new Error("Selected referral admin is invalid or inactive.");
+    }
+  }
   const existingSchool = await db.orm.public.School.where((school) =>
     school.slug.eq(schoolData.slug),
   ).first();
@@ -77,6 +100,7 @@ async function createSchool(formData: FormData) {
     state: schoolData.state || null,
     country: "Nigeria",
     status: "ACTIVE",
+    referredByAdminId: referralAdmin?.id ?? null,
   });
 
   const passwordHash = await hashPassword(ownerData.password);
@@ -93,7 +117,13 @@ async function createSchool(formData: FormData) {
   redirect("/dashboard/schools");
 }
 
-export default function NewSchoolPage() {
+export default async function NewSchoolPage() {
+  await requireRole(["PLATFORM_OWNER"]);
+
+  const allUsers = await db.orm.public.User.all();
+  const platformAdmins = allUsers
+    .filter((user) => user.role === "PLATFORM_ADMIN" && user.isActive)
+    .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-6">
@@ -120,6 +150,29 @@ export default function NewSchoolPage() {
           <p className="mt-1 text-sm text-gray-500">
             Basic information about the school.
           </p>
+        </div>
+
+        <div>
+          <label
+            htmlFor="referredByAdminId"
+            className="mb-2 block text-sm font-medium"
+          >
+            Referred by Platform Admin (Optional)
+          </label>
+
+          <select
+            id="referredByAdminId"
+            name="referredByAdminId"
+            defaultValue=""
+            className="w-full rounded-md border px-3 py-2 outline-none focus:ring-2"
+          >
+            <option value="">No referral</option>
+            {platformAdmins.map((admin) => (
+              <option key={admin.id} value={admin.id}>
+                {admin.name ?? "Unnamed admin"} ({admin.email})
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>

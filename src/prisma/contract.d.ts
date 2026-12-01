@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'6ec270b461e4fec571c0aa71a8bbabfee2d7132119e5c524f988af3588f33efc'>;
+  StorageHashBase<'4dd64c536644d115669d1fee0314f0474c51b36867dabe2b227fbc99ed7501c7'>;
 export type ExecutionHash =
-  ExecutionHashBase<'de6e9a5535a5f7eaf01a983bdba00ce584b4815e33c7272fad294c7513c0e90d'>;
+  ExecutionHashBase<'0054445bb82cb1a54aafd0cc8afdfbb3748262ea3520bb252604bd47e0b35499'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -648,9 +648,26 @@ export type FieldOutputTypes = {
       readonly parentId: CodecTypes['pg/int4@1']['output'];
       readonly studentId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly PlatformAdminCommission: {
+      readonly adminId: CodecTypes['pg/int4@1']['output'];
+      readonly commissionAmount: CodecTypes['pg/numeric@1']['output'];
+      readonly commissionRate: CodecTypes['pg/numeric@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly paidAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly paidById: CodecTypes['pg/int4@1']['output'] | null;
+      readonly paymentAmount: CodecTypes['pg/numeric@1']['output'];
+      readonly paymentId: CodecTypes['pg/int4@1']['output'];
+      readonly payoutReference: CodecTypes['pg/text@1']['output'] | null;
+      readonly schoolId: CodecTypes['pg/int4@1']['output'];
+      readonly status: 'PENDING' | 'PAID';
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly PlatformSetting: {
       readonly accentColor: CodecTypes['pg/text@1']['output'] | null;
       readonly businessAddress: CodecTypes['pg/text@1']['output'] | null;
+      readonly commissionRate: CodecTypes['pg/numeric@1']['output'];
       readonly defaultCurrency: CodecTypes['pg/text@1']['output'];
       readonly defaultTimezone: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
@@ -819,6 +836,7 @@ export type FieldOutputTypes = {
       readonly principalName: CodecTypes['pg/text@1']['output'] | null;
       readonly principalSignatureUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly principalTitle: CodecTypes['pg/text@1']['output'] | null;
+      readonly referredByAdminId: CodecTypes['pg/int4@1']['output'] | null;
       readonly secondaryColor: CodecTypes['pg/text@1']['output'] | null;
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly stampUrl: CodecTypes['pg/text@1']['output'] | null;
@@ -1454,9 +1472,26 @@ export type FieldInputTypes = {
       readonly parentId: CodecTypes['pg/int4@1']['input'];
       readonly studentId: CodecTypes['pg/int4@1']['input'];
     };
+    readonly PlatformAdminCommission: {
+      readonly adminId: CodecTypes['pg/int4@1']['input'];
+      readonly commissionAmount: CodecTypes['pg/numeric@1']['input'];
+      readonly commissionRate: CodecTypes['pg/numeric@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly paidAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly paidById: CodecTypes['pg/int4@1']['input'] | null;
+      readonly paymentAmount: CodecTypes['pg/numeric@1']['input'];
+      readonly paymentId: CodecTypes['pg/int4@1']['input'];
+      readonly payoutReference: CodecTypes['pg/text@1']['input'] | null;
+      readonly schoolId: CodecTypes['pg/int4@1']['input'];
+      readonly status: 'PENDING' | 'PAID';
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly PlatformSetting: {
       readonly accentColor: CodecTypes['pg/text@1']['input'] | null;
       readonly businessAddress: CodecTypes['pg/text@1']['input'] | null;
+      readonly commissionRate: CodecTypes['pg/numeric@1']['input'];
       readonly defaultCurrency: CodecTypes['pg/text@1']['input'];
       readonly defaultTimezone: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
@@ -1625,6 +1660,7 @@ export type FieldInputTypes = {
       readonly principalName: CodecTypes['pg/text@1']['input'] | null;
       readonly principalSignatureUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly principalTitle: CodecTypes['pg/text@1']['input'] | null;
+      readonly referredByAdminId: CodecTypes['pg/int4@1']['input'] | null;
       readonly secondaryColor: CodecTypes['pg/text@1']['input'] | null;
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly stampUrl: CodecTypes['pg/text@1']['input'] | null;
@@ -2260,9 +2296,26 @@ export type StorageColumnTypes = {
       readonly parentId: CodecTypes['pg/int4@1']['output'];
       readonly studentId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly PlatformAdminCommission: {
+      readonly adminId: CodecTypes['pg/int4@1']['output'];
+      readonly commissionAmount: CodecTypes['pg/numeric@1']['output'];
+      readonly commissionRate: CodecTypes['pg/numeric@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly currency: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly paidAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly paidById: CodecTypes['pg/int4@1']['output'] | null;
+      readonly paymentAmount: CodecTypes['pg/numeric@1']['output'];
+      readonly paymentId: CodecTypes['pg/int4@1']['output'];
+      readonly payoutReference: CodecTypes['pg/text@1']['output'] | null;
+      readonly schoolId: CodecTypes['pg/int4@1']['output'];
+      readonly status: 'PENDING' | 'PAID';
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly PlatformSetting: {
       readonly accentColor: CodecTypes['pg/text@1']['output'] | null;
       readonly businessAddress: CodecTypes['pg/text@1']['output'] | null;
+      readonly commissionRate: CodecTypes['pg/numeric@1']['output'];
       readonly defaultCurrency: CodecTypes['pg/text@1']['output'];
       readonly defaultTimezone: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
@@ -2431,6 +2484,7 @@ export type StorageColumnTypes = {
       readonly principalName: CodecTypes['pg/text@1']['output'] | null;
       readonly principalSignatureUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly principalTitle: CodecTypes['pg/text@1']['output'] | null;
+      readonly referredByAdminId: CodecTypes['pg/int4@1']['output'] | null;
       readonly secondaryColor: CodecTypes['pg/text@1']['output'] | null;
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly stampUrl: CodecTypes['pg/text@1']['output'] | null;
@@ -3066,9 +3120,26 @@ export type StorageColumnInputTypes = {
       readonly parentId: CodecTypes['pg/int4@1']['input'];
       readonly studentId: CodecTypes['pg/int4@1']['input'];
     };
+    readonly PlatformAdminCommission: {
+      readonly adminId: CodecTypes['pg/int4@1']['input'];
+      readonly commissionAmount: CodecTypes['pg/numeric@1']['input'];
+      readonly commissionRate: CodecTypes['pg/numeric@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly currency: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly paidAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly paidById: CodecTypes['pg/int4@1']['input'] | null;
+      readonly paymentAmount: CodecTypes['pg/numeric@1']['input'];
+      readonly paymentId: CodecTypes['pg/int4@1']['input'];
+      readonly payoutReference: CodecTypes['pg/text@1']['input'] | null;
+      readonly schoolId: CodecTypes['pg/int4@1']['input'];
+      readonly status: 'PENDING' | 'PAID';
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly PlatformSetting: {
       readonly accentColor: CodecTypes['pg/text@1']['input'] | null;
       readonly businessAddress: CodecTypes['pg/text@1']['input'] | null;
+      readonly commissionRate: CodecTypes['pg/numeric@1']['input'];
       readonly defaultCurrency: CodecTypes['pg/text@1']['input'];
       readonly defaultTimezone: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
@@ -3237,6 +3308,7 @@ export type StorageColumnInputTypes = {
       readonly principalName: CodecTypes['pg/text@1']['input'] | null;
       readonly principalSignatureUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly principalTitle: CodecTypes['pg/text@1']['input'] | null;
+      readonly referredByAdminId: CodecTypes['pg/int4@1']['input'] | null;
       readonly secondaryColor: CodecTypes['pg/text@1']['input'] | null;
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly stampUrl: CodecTypes['pg/text@1']['input'] | null;
@@ -4026,9 +4098,31 @@ export namespace Models {
     student: public_Student;
     readonly [RelationKeys]?: 'parent' | 'student';
   };
+  export type public_PlatformAdminCommission = {
+    adminId: CodecTypes['pg/int4@1']['output'];
+    commissionAmount: CodecTypes['pg/numeric@1']['output'];
+    commissionRate: CodecTypes['pg/numeric@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    currency: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    paidAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    paidById: CodecTypes['pg/int4@1']['output'] | null;
+    paymentAmount: CodecTypes['pg/numeric@1']['output'];
+    paymentId: CodecTypes['pg/int4@1']['output'];
+    payoutReference: CodecTypes['pg/text@1']['output'] | null;
+    schoolId: CodecTypes['pg/int4@1']['output'];
+    status: 'PENDING' | 'PAID';
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    admin: public_User;
+    paidBy: public_User | null;
+    payment: public_PlatformSubscriptionPayment;
+    school: public_School;
+    readonly [RelationKeys]?: 'admin' | 'paidBy' | 'payment' | 'school';
+  };
   export type public_PlatformSetting = {
     accentColor: CodecTypes['pg/text@1']['output'] | null;
     businessAddress: CodecTypes['pg/text@1']['output'] | null;
+    commissionRate: CodecTypes['pg/numeric@1']['output'];
     defaultCurrency: CodecTypes['pg/text@1']['output'];
     defaultTimezone: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/int4@1']['output'];
@@ -4090,11 +4184,13 @@ export namespace Models {
     schoolBrandSnapshot: CodecTypes['pg/text@1']['output'];
     status: 'PENDING' | 'CONFIRMED' | 'REJECTED';
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    commission: public_PlatformAdminCommission | null;
     confirmedBy: public_User | null;
     invoice: public_PlatformSubscriptionInvoice;
     recordedBy: public_User;
     rejectedBy: public_User | null;
-    readonly [RelationKeys]?: 'confirmedBy' | 'invoice' | 'recordedBy' | 'rejectedBy';
+    readonly [RelationKeys]?:
+      'commission' | 'confirmedBy' | 'invoice' | 'recordedBy' | 'rejectedBy';
   };
   export type public_PsychomotorField = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -4242,6 +4338,7 @@ export namespace Models {
     principalName: CodecTypes['pg/text@1']['output'] | null;
     principalSignatureUrl: CodecTypes['pg/text@1']['output'] | null;
     principalTitle: CodecTypes['pg/text@1']['output'] | null;
+    referredByAdminId: CodecTypes['pg/int4@1']['output'] | null;
     secondaryColor: CodecTypes['pg/text@1']['output'] | null;
     slug: CodecTypes['pg/text@1']['output'];
     stampUrl: CodecTypes['pg/text@1']['output'] | null;
@@ -4260,6 +4357,7 @@ export namespace Models {
     classNotes: public_ClassNote[];
     classSubjects: public_ClassSubject[];
     classes: public_SchoolClass[];
+    commissions: public_PlatformAdminCommission[];
     emailDeliveries: public_EmailDelivery[];
     feeCategories: public_FeeCategory[];
     feeInvoices: public_StudentInvoice[];
@@ -4273,6 +4371,7 @@ export namespace Models {
     psychomotorFields: public_PsychomotorField[];
     psychomotorRatingOptions: public_PsychomotorRatingOption[];
     psychomotorRatings: public_StudentPsychomotorRating[];
+    referredByAdmin: public_User | null;
     reportComments: public_ReportComment[];
     reportConfigurations: public_ReportConfiguration[];
     reportPublications: public_ReportPublication[];
@@ -4296,6 +4395,7 @@ export namespace Models {
       | 'classNotes'
       | 'classSubjects'
       | 'classes'
+      | 'commissions'
       | 'emailDeliveries'
       | 'feeCategories'
       | 'feeInvoices'
@@ -4309,6 +4409,7 @@ export namespace Models {
       | 'psychomotorFields'
       | 'psychomotorRatingOptions'
       | 'psychomotorRatings'
+      | 'referredByAdmin'
       | 'reportComments'
       | 'reportConfigurations'
       | 'reportPublications'
@@ -4711,15 +4812,18 @@ export namespace Models {
     createdNotifications: public_Notification[];
     createdPlatformInvoices: public_PlatformSubscriptionInvoice[];
     createdSchoolBillingRates: public_SchoolBillingRate[];
+    earnedCommissions: public_PlatformAdminCommission[];
     emailDeliveries: public_EmailDelivery[];
     feePaymentsRecorded: public_FeePayment[];
     gradedAssignmentSubmissions: public_AssignmentSubmission[];
     markedCBTResponses: public_CBTExamResponse[];
     notificationRecipients: public_NotificationRecipient[];
+    paidCommissions: public_PlatformAdminCommission[];
     parent: public_Parent | null;
     publishedReportPublications: public_ReportPublication[];
     recordedAttendance: public_Attendance[];
     recordedPlatformPayments: public_PlatformSubscriptionPayment[];
+    referredSchools: public_School[];
     rejectedPlatformPayments: public_PlatformSubscriptionPayment[];
     school: public_School | null;
     student: public_Student | null;
@@ -4732,15 +4836,18 @@ export namespace Models {
       | 'createdNotifications'
       | 'createdPlatformInvoices'
       | 'createdSchoolBillingRates'
+      | 'earnedCommissions'
       | 'emailDeliveries'
       | 'feePaymentsRecorded'
       | 'gradedAssignmentSubmissions'
       | 'markedCBTResponses'
       | 'notificationRecipients'
+      | 'paidCommissions'
       | 'parent'
       | 'publishedReportPublications'
       | 'recordedAttendance'
       | 'recordedPlatformPayments'
+      | 'referredSchools'
       | 'rejectedPlatformPayments'
       | 'school'
       | 'student'
@@ -4786,6 +4893,7 @@ export declare const models: {
     NotificationRecipient: Models.public_NotificationRecipient;
     Parent: Models.public_Parent;
     ParentStudent: Models.public_ParentStudent;
+    PlatformAdminCommission: Models.public_PlatformAdminCommission;
     PlatformSetting: Models.public_PlatformSetting;
     PlatformSubscriptionInvoice: Models.public_PlatformSubscriptionInvoice;
     PlatformSubscriptionPayment: Models.public_PlatformSubscriptionPayment;
@@ -8702,6 +8810,177 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PlatformAdminCommission: {
+              columns: {
+                readonly adminId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly commissionAmount: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                };
+                readonly commissionRate: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly currency: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'NGN'>;
+                  };
+                };
+                readonly id: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                };
+                readonly paidAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly paidById: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly paymentAmount: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                };
+                readonly paymentId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly payoutReference: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly schoolId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['paymentId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PlatformAdminCommission_adminId_idx_530179db';
+                  readonly prefix: 'PlatformAdminCommission_adminId_idx';
+                  readonly columns: readonly ['adminId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PlatformAdminCommission_adminId_status_idx_ec4292c5';
+                  readonly prefix: 'PlatformAdminCommission_adminId_status_idx';
+                  readonly columns: readonly ['adminId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PlatformAdminCommission_paidById_idx_406e50ef';
+                  readonly prefix: 'PlatformAdminCommission_paidById_idx';
+                  readonly columns: readonly ['paidById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PlatformAdminCommission_schoolId_idx_82b454d7';
+                  readonly prefix: 'PlatformAdminCommission_schoolId_idx';
+                  readonly columns: readonly ['schoolId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PlatformAdminCommission_status_createdAt_idx_58610442';
+                  readonly prefix: 'PlatformAdminCommission_status_createdAt_idx';
+                  readonly columns: readonly ['status', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PlatformAdminCommission';
+                    readonly columns: readonly ['adminId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PlatformAdminCommission';
+                    readonly columns: readonly ['schoolId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'School';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PlatformAdminCommission';
+                    readonly columns: readonly ['paymentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PlatformSubscriptionPayment';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PlatformAdminCommission';
+                    readonly columns: readonly ['paidById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly PlatformSetting: {
               columns: {
                 readonly accentColor: {
@@ -8713,6 +8992,15 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                };
+                readonly commissionRate: {
+                  readonly nativeType: 'numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0'>;
+                  };
                 };
                 readonly defaultCurrency: {
                   readonly nativeType: 'text';
@@ -10209,6 +10497,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly referredByAdminId: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
                 readonly secondaryColor: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -10251,8 +10544,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['slug'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'School_referredByAdminId_idx_b3ab38b0';
+                  readonly prefix: 'School_referredByAdminId_idx';
+                  readonly columns: readonly ['referredByAdminId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'School';
+                    readonly columns: readonly ['referredByAdminId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly SchoolBillingRate: {
               columns: {
@@ -12384,6 +12697,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'SUCCESSFUL', 'FAILED', 'REFUNDED'];
             };
+            readonly PlatformAdminCommissionStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'PAID'];
+            };
             readonly PlatformInvoiceStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -12583,6 +12900,10 @@ type ContractBase = Omit<
     readonly ParentStudent: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ParentStudent';
+    };
+    readonly PlatformAdminCommission: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PlatformAdminCommission';
     };
     readonly PlatformSetting: {
       readonly namespace: 'public' & NamespaceId;
@@ -16217,6 +16538,139 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PlatformAdminCommission: {
+            readonly fields: {
+              readonly adminId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly commissionAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly commissionRate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly paidAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly paidById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly paymentAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly paymentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly payoutReference: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly schoolId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly admin: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['adminId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly paidBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['paidById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly payment: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlatformSubscriptionPayment';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['paymentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly school: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'School';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['schoolId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PlatformAdminCommission';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly adminId: { readonly column: 'adminId' };
+                readonly commissionAmount: { readonly column: 'commissionAmount' };
+                readonly commissionRate: { readonly column: 'commissionRate' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
+                readonly id: { readonly column: 'id' };
+                readonly paidAt: { readonly column: 'paidAt' };
+                readonly paidById: { readonly column: 'paidById' };
+                readonly paymentAmount: { readonly column: 'paymentAmount' };
+                readonly paymentId: { readonly column: 'paymentId' };
+                readonly payoutReference: { readonly column: 'payoutReference' };
+                readonly schoolId: { readonly column: 'schoolId' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly PlatformSetting: {
             readonly fields: {
               readonly accentColor: {
@@ -16226,6 +16680,10 @@ type ContractBase = Omit<
               readonly businessAddress: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly commissionRate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
               };
               readonly defaultCurrency: {
                 readonly nullable: false;
@@ -16298,6 +16756,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly accentColor: { readonly column: 'accentColor' };
                 readonly businessAddress: { readonly column: 'businessAddress' };
+                readonly commissionRate: { readonly column: 'commissionRate' };
                 readonly defaultCurrency: { readonly column: 'defaultCurrency' };
                 readonly defaultTimezone: { readonly column: 'defaultTimezone' };
                 readonly id: { readonly column: 'id' };
@@ -16566,6 +17025,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly commission: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlatformAdminCommission';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['paymentId'];
+                };
+              };
               readonly confirmedBy: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -17514,6 +17985,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly referredByAdminId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly secondaryColor: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -17668,6 +18143,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['schoolId'];
                 };
               };
+              readonly commissions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlatformAdminCommission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['schoolId'];
+                };
+              };
               readonly emailDeliveries: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -17812,6 +18298,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['schoolId'];
                 };
               };
+              readonly referredByAdmin: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['referredByAdminId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly reportComments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -17952,6 +18447,7 @@ type ContractBase = Omit<
                 readonly principalName: { readonly column: 'principalName' };
                 readonly principalSignatureUrl: { readonly column: 'principalSignatureUrl' };
                 readonly principalTitle: { readonly column: 'principalTitle' };
+                readonly referredByAdminId: { readonly column: 'referredByAdminId' };
                 readonly secondaryColor: { readonly column: 'secondaryColor' };
                 readonly slug: { readonly column: 'slug' };
                 readonly stampUrl: { readonly column: 'stampUrl' };
@@ -20275,6 +20771,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['createdById'];
                 };
               };
+              readonly earnedCommissions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlatformAdminCommission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['adminId'];
+                };
+              };
               readonly emailDeliveries: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -20330,6 +20837,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly paidCommissions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlatformAdminCommission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['paidById'];
+                };
+              };
               readonly parent: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -20373,6 +20891,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['recordedById'];
+                };
+              };
+              readonly referredSchools: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'School';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['referredByAdminId'];
                 };
               };
               readonly rejectedPlatformPayments: {
@@ -20647,6 +21176,13 @@ type ContractBase = Omit<
               { readonly name: 'SUCCESSFUL'; readonly value: 'SUCCESSFUL' },
               { readonly name: 'FAILED'; readonly value: 'FAILED' },
               { readonly name: 'REFUNDED'; readonly value: 'REFUNDED' },
+            ];
+          };
+          readonly PlatformAdminCommissionStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'PAID'; readonly value: 'PAID' },
             ];
           };
           readonly PlatformInvoiceStatus: {
@@ -20981,6 +21517,15 @@ type ContractBase = Omit<
             readonly column: 'updatedAt';
             readonly namespace: 'public';
             readonly table: 'Parent';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly column: 'updatedAt';
+            readonly namespace: 'public';
+            readonly table: 'PlatformAdminCommission';
           };
         },
         {

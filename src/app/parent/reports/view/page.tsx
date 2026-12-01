@@ -249,7 +249,7 @@ export default async function ParentReportViewPage({
           &larr; Back to Reports
         </Link>
 
-        <PrintButton />
+        <PrintButton fileName={`${studentName} - Report Card`} />
       </div>
 
       <main

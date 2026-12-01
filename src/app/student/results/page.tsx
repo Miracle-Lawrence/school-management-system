@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 import { redirect } from "next/navigation";
@@ -116,6 +117,7 @@ export default async function StudentResultsPage() {
 
       return {
         id: publication.id,
+        termId: publication.termId,
         termName: term?.name ?? "Academic Term",
         reportType: publication.reportType,
         reportLabel:
@@ -191,9 +193,17 @@ export default async function StudentResultsPage() {
                       {section.reportLabel}
                     </p>
                   </div>
-                  <span className="w-fit rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                    Published
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="w-fit rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                      Published
+                    </span>
+                    <Link
+                      href={`/student/reports/view?studentId=${student.id}&classId=${student.classId}&termId=${section.termId}&reportType=${section.reportType}`}
+                      className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-800"
+                    >
+                      View / Download Report Card
+                    </Link>
+                  </div>
                 </div>
 
                 {section.overallResult && (

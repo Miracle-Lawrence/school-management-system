@@ -57,6 +57,11 @@ enum PlatformPaymentStatus {
   REJECTED
 }
 
+enum PlatformAdminCommissionStatus {
+  PENDING
+  PAID
+}
+
 enum Gender {
   MALE
   FEMALE
@@ -173,9 +178,12 @@ model School {
   state                    String?
   country                  String                        @default("Nigeria")
   status                   SchoolStatus                  @default(ACTIVE)
+  referredByAdmin   User? @relation("SchoolReferralAdmin", fields: [referredByAdminId], references: [id], onDelete: Restrict)
+  referredByAdminId Int?
   SubscriptionStatus       SchoolSubscription[]
   billingRates             SchoolBillingRate[]
   platformInvoices         PlatformSubscriptionInvoice[]
+  commissions             PlatformAdminCommission[]
   users                    User[]
   students                 Student[]
   teachers                 Teacher[]
@@ -224,6 +232,7 @@ model School {
   updatedAt                temporal.updatedAtString()
   reportPublications       ReportPublication[]
   cbtQuestionBanks         CBTQuestionBank[]
+  @@index([referredByAdminId])
 }
 
 model SubscriptionPlan {
@@ -633,6 +642,9 @@ model User {
   rejectedPlatformPayments      PlatformSubscriptionPayment[] @relation("PlatformPaymentRejectedBy")
   createdCBTQuestionBanks       CBTQuestionBank[] @relation("CBTQuestionBankCreatedBy")
   markedCBTResponses             CBTExamResponse[] @relation("CBTResponseMarkedBy")
+  referredSchools   School[] @relation("SchoolReferralAdmin")
+  earnedCommissions PlatformAdminCommission[] @relation("CommissionEarnedBy")
+  paidCommissions   PlatformAdminCommission[] @relation("CommissionPaidBy")
 }
 
 model Student {
@@ -1077,6 +1089,7 @@ model PlatformSetting {
   maintenanceMode     Boolean                    @default(false)
   maintenanceMessage  String?
   updatedAt           temporal.updatedAtString()
+  commissionRate      Decimal                    @default(0)
 }
 
 model SchoolBillingRate {
@@ -1167,9 +1180,42 @@ model PlatformSubscriptionPayment {
   rejectedBy            User?                       @relation("PlatformPaymentRejectedBy", fields:[rejectedById], references:[id])
   rejectedById          Int?
 
+  commission            PlatformAdminCommission?
   @@index([invoiceId, status])
   @@index([paidAt])
   @@index([confirmedById])
+}
+
+model PlatformAdminCommission {
+  id                Int @id @default(autoincrement())
+
+  admin             User @relation("CommissionEarnedBy", fields: [adminId], references: [id], onDelete: Restrict)
+  adminId           Int
+
+  school            School @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  schoolId          Int
+
+  payment           PlatformSubscriptionPayment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  paymentId         Int @unique
+
+  paymentAmount     Decimal
+  commissionRate    Decimal
+  commissionAmount  Decimal
+  currency          String @default("NGN")
+
+  status            PlatformAdminCommissionStatus @default(PENDING)
+
+  payoutReference   String?
+  paidAt            TimestamptzString?
+  paidBy            User? @relation("CommissionPaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+  paidById          Int?
+
+  createdAt         TimestamptzString @default(now())
+  updatedAt         temporal.updatedAtString()
+
+  @@index([adminId, status])
+  @@index([schoolId])
+  @@index([status, createdAt])
 }
 
 model FeeCategory {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireRole } from "@/lib/auth/authorization";
+import { requireApiRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,11 @@ export async function PATCH(
   context: RouteContext,
 ) {
   try {
-    const session = await requireRole(["TEACHER"]);
+    const session = await requireApiRole(["TEACHER"]);
+
+    if (session instanceof NextResponse) {
+      return session;
+    }
 
     const userId = Number(session.user.id);
     const schoolId = session.user.schoolId;

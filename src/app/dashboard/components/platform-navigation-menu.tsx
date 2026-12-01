@@ -8,6 +8,7 @@ import { platformNavigation } from "./platform-navigation";
 
 type PlatformNavigationMenuProps = {
   onNavigate?: () => void;
+  role?: string;
 };
 
 function NavigationIcon({ name }: { name: string }) {
@@ -87,6 +88,13 @@ function NavigationIcon({ name }: { name: string }) {
           <path d="M3 10h18M7 15h3" />
         </svg>
       );
+    case "commissions":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M15 8.5c-.7-.7-1.7-1-3-1-1.3 0-2.3.4-3 1M12 5.5v13M9 15.5c.7.7 1.7 1 3 1 1.7 0 3-.9 3-2.2s-1.3-2.1-3-2.3-3-.9-3-2.3" />
+        </svg>
+      );
     case "settings":
       return (
         <svg {...common}>
@@ -101,10 +109,41 @@ function NavigationIcon({ name }: { name: string }) {
 
 export default function PlatformNavigationMenu({
   onNavigate,
+  role,
 }: PlatformNavigationMenuProps) {
   const pathname = usePathname();
 
-  const activeGroup = platformNavigation.find((group) =>
+  const navigationGroups =
+    role === "PLATFORM_ADMIN"
+      ? [
+          ...platformNavigation,
+          {
+            label: "Commissions",
+            items: [
+              {
+                name: "My Commissions",
+                href: "/dashboard/commissions",
+                icon: "commissions",
+              },
+            ],
+          },
+        ]
+      : role === "PLATFORM_OWNER"
+        ? [
+            ...platformNavigation,
+            {
+              label: "Commission Management",
+              items: [
+                {
+                  name: "Commission Payouts",
+                  href: "/dashboard/commission-payouts",
+                  icon: "commissions",
+                },
+              ],
+            },
+          ]
+        : platformNavigation;
+  const activeGroup = navigationGroups.find((group) =>
     group.items.some(
       (item) =>
         pathname === item.href || pathname.startsWith(`${item.href}/`),
@@ -122,7 +161,7 @@ export default function PlatformNavigationMenu({
 
   return (
     <nav aria-label="Platform navigation" className="space-y-3">
-      {platformNavigation.map((group) => {
+      {navigationGroups.map((group) => {
         const expanded = expandedGroups[group.label] ?? group.label === activeGroup;
         const groupIsActive = activeGroup === group.label;
 

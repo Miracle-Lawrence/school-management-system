@@ -144,6 +144,10 @@
       "model": "ParentStudent",
       "namespace": "public"
     },
+    "PlatformAdminCommission": {
+      "model": "PlatformAdminCommission",
+      "namespace": "public"
+    },
     "PlatformSetting": {
       "model": "PlatformSetting",
       "namespace": "public"
@@ -700,6 +704,19 @@
               {
                 "name": "REFUNDED",
                 "value": "REFUNDED"
+              }
+            ]
+          },
+          "PlatformAdminCommissionStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "PAID",
+                "value": "PAID"
               }
             ]
           },
@@ -6384,6 +6401,228 @@
               "table": "ParentStudent"
             }
           },
+          "PlatformAdminCommission": {
+            "fields": {
+              "adminId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "commissionAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "commissionRate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "paidAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "paidById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "paymentAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "paymentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "payoutReference": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "schoolId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PlatformAdminCommissionStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "admin": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "adminId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "paidBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "paidById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "payment": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "paymentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PlatformSubscriptionPayment",
+                  "namespace": "public"
+                }
+              },
+              "school": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "schoolId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "School",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "adminId": {
+                  "column": "adminId"
+                },
+                "commissionAmount": {
+                  "column": "commissionAmount"
+                },
+                "commissionRate": {
+                  "column": "commissionRate"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "paidAt": {
+                  "column": "paidAt"
+                },
+                "paidById": {
+                  "column": "paidById"
+                },
+                "paymentAmount": {
+                  "column": "paymentAmount"
+                },
+                "paymentId": {
+                  "column": "paymentId"
+                },
+                "payoutReference": {
+                  "column": "payoutReference"
+                },
+                "schoolId": {
+                  "column": "schoolId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PlatformAdminCommission"
+            }
+          },
           "PlatformSetting": {
             "fields": {
               "accentColor": {
@@ -6397,6 +6636,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "commissionRate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
                   "kind": "scalar"
                 }
               },
@@ -6514,6 +6760,9 @@
                 },
                 "businessAddress": {
                   "column": "businessAddress"
+                },
+                "commissionRate": {
+                  "column": "commissionRate"
                 },
                 "defaultCurrency": {
                   "column": "defaultCurrency"
@@ -6974,6 +7223,22 @@
               }
             },
             "relations": {
+              "commission": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "paymentId"
+                  ]
+                },
+                "to": {
+                  "model": "PlatformAdminCommission",
+                  "namespace": "public"
+                }
+              },
               "confirmedBy": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -8511,6 +8776,13 @@
                   "kind": "scalar"
                 }
               },
+              "referredByAdminId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "secondaryColor": {
                 "nullable": true,
                 "type": {
@@ -8733,6 +9005,21 @@
                   "namespace": "public"
                 }
               },
+              "commissions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "schoolId"
+                  ]
+                },
+                "to": {
+                  "model": "PlatformAdminCommission",
+                  "namespace": "public"
+                }
+              },
               "emailDeliveries": {
                 "cardinality": "1:N",
                 "on": {
@@ -8926,6 +9213,22 @@
                 },
                 "to": {
                   "model": "StudentPsychomotorRating",
+                  "namespace": "public"
+                }
+              },
+              "referredByAdmin": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "referredByAdminId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
                   "namespace": "public"
                 }
               },
@@ -9147,6 +9450,9 @@
                 },
                 "principalTitle": {
                   "column": "principalTitle"
+                },
+                "referredByAdminId": {
+                  "column": "referredByAdminId"
                 },
                 "secondaryColor": {
                   "column": "secondaryColor"
@@ -12693,6 +12999,21 @@
                   "namespace": "public"
                 }
               },
+              "earnedCommissions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "adminId"
+                  ]
+                },
+                "to": {
+                  "model": "PlatformAdminCommission",
+                  "namespace": "public"
+                }
+              },
               "emailDeliveries": {
                 "cardinality": "1:N",
                 "on": {
@@ -12768,6 +13089,21 @@
                   "namespace": "public"
                 }
               },
+              "paidCommissions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "paidById"
+                  ]
+                },
+                "to": {
+                  "model": "PlatformAdminCommission",
+                  "namespace": "public"
+                }
+              },
               "parent": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -12826,6 +13162,21 @@
                 },
                 "to": {
                   "model": "PlatformSubscriptionPayment",
+                  "namespace": "public"
+                }
+              },
+              "referredSchools": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "referredByAdminId"
+                  ]
+                },
+                "to": {
+                  "model": "School",
                   "namespace": "public"
                 }
               },
@@ -17966,6 +18317,235 @@
               },
               "uniques": []
             },
+            "PlatformAdminCommission": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('PENDING', 'PAID')",
+                  "name": "PlatformAdminCommission_status_check_50d0035a",
+                  "prefix": "PlatformAdminCommission_status_check"
+                }
+              ],
+              "columns": {
+                "adminId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "commissionAmount": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": false
+                },
+                "commissionRate": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "NGN"
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "paidAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "paidById": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "paymentAmount": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": false
+                },
+                "paymentId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "payoutReference": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "schoolId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PlatformAdminCommissionStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "adminId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PlatformAdminCommission"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "schoolId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PlatformAdminCommission"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "School"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "paymentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PlatformAdminCommission"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PlatformSubscriptionPayment"
+                  }
+                },
+                {
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "paidById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PlatformAdminCommission"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "adminId"
+                  ],
+                  "name": "PlatformAdminCommission_adminId_idx_530179db",
+                  "prefix": "PlatformAdminCommission_adminId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "adminId",
+                    "status"
+                  ],
+                  "name": "PlatformAdminCommission_adminId_status_idx_ec4292c5",
+                  "prefix": "PlatformAdminCommission_adminId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "paidById"
+                  ],
+                  "name": "PlatformAdminCommission_paidById_idx_406e50ef",
+                  "prefix": "PlatformAdminCommission_paidById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "schoolId"
+                  ],
+                  "name": "PlatformAdminCommission_schoolId_idx_82b454d7",
+                  "prefix": "PlatformAdminCommission_schoolId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "createdAt"
+                  ],
+                  "name": "PlatformAdminCommission_status_createdAt_idx_58610442",
+                  "prefix": "PlatformAdminCommission_status_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "paymentId"
+                  ]
+                }
+              ]
+            },
             "PlatformSetting": {
               "columns": {
                 "accentColor": {
@@ -17977,6 +18557,15 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
+                },
+                "commissionRate": {
+                  "codecId": "pg/numeric@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nativeType": "numeric",
+                  "nullable": false
                 },
                 "defaultCurrency": {
                   "codecId": "pg/text@1",
@@ -19910,6 +20499,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "referredByAdminId": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "secondaryColor": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -19956,8 +20550,35 @@
                   "nullable": true
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "referredByAdminId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "School"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "referredByAdminId"
+                  ],
+                  "name": "School_referredByAdminId_idx_b3ab38b0",
+                  "prefix": "School_referredByAdminId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -22795,6 +23416,13 @@
                 "REFUNDED"
               ]
             },
+            "PlatformAdminCommissionStatus": {
+              "kind": "valueSet",
+              "values": [
+                "PENDING",
+                "PAID"
+              ]
+            },
             "PlatformInvoiceStatus": {
               "kind": "valueSet",
               "values": [
@@ -22881,10 +23509,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6ec270b461e4fec571c0aa71a8bbabfee2d7132119e5c524f988af3588f33efc"
+    "storageHash": "4dd64c536644d115669d1fee0314f0474c51b36867dabe2b227fbc99ed7501c7"
   },
   "execution": {
-    "executionHash": "de6e9a5535a5f7eaf01a983bdba00ce584b4815e33c7272fad294c7513c0e90d",
+    "executionHash": "0054445bb82cb1a54aafd0cc8afdfbb3748262ea3520bb252604bd47e0b35499",
     "mutations": {
       "defaults": [
         {
@@ -23260,6 +23888,21 @@
             "column": "updatedAt",
             "namespace": "public",
             "table": "Parent"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "updatedAt",
+            "namespace": "public",
+            "table": "PlatformAdminCommission"
           }
         },
         {

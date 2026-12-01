@@ -1,7 +1,8 @@
-import { auth } from "@/auth";
+﻿import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { db } from "@/prisma/db";
+import { getMaintenanceSettings } from "@/lib/services/maintenance.service";
 
 async function getValidSession() {
   const session = await auth();
@@ -51,12 +52,28 @@ async function getValidSession() {
   };
 }
 
+async function enforcePageMaintenance(
+  session: NonNullable<Awaited<ReturnType<typeof getValidSession>>>,
+) {
+  if (session.user.role === "PLATFORM_OWNER") {
+    return;
+  }
+
+  const maintenance = await getMaintenanceSettings();
+
+  if (maintenance.enabled) {
+    redirect("/maintenance");
+  }
+}
+
 export async function requireAuth(redirectTo = "/login") {
   const session = await getValidSession();
 
   if (!session) {
     redirect(redirectTo);
   }
+
+  await enforcePageMaintenance(session);
 
   return session;
 }
@@ -110,6 +127,17 @@ export async function requireApiRole(allowedRoles: string[]) {
       { error: "Authentication required." },
       { status: 401 },
     );
+  }
+
+  if (session.user.role !== "PLATFORM_OWNER") {
+    const maintenance = await getMaintenanceSettings();
+
+    if (maintenance.enabled) {
+      return NextResponse.json(
+        { error: maintenance.message },
+        { status: 503 },
+      );
+    }
   }
 
   if (!allowedRoles.includes(session.user.role)) {

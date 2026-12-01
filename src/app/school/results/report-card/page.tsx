@@ -172,18 +172,22 @@ const classStudents = students
       <style>{`
         @page {
           size: A4 portrait;
-          margin: 10mm;
+          margin: 5mm;
         }
 
         @media print {
           html,
           body {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
             background: #ffffff !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
 
           body {
-            margin: 0 !important;
-            padding: 0 !important;
+            font-size: 8px !important;
           }
 
           .print-hidden {
@@ -192,8 +196,10 @@ const classStudents = students
 
           .report-page-wrapper {
             display: block !important;
+            min-height: 0 !important;
             margin: 0 !important;
             padding: 0 !important;
+            background: #ffffff !important;
           }
 
           .report-sheet {
@@ -201,29 +207,128 @@ const classStudents = students
             max-width: none !important;
             margin: 0 !important;
             padding: 0 !important;
+            overflow: visible !important;
             border: 0 !important;
-            box-shadow: none !important;
             border-radius: 0 !important;
+            box-shadow: none !important;
+            color: #111827 !important;
+            font-size: 8px !important;
+            line-height: 1.2 !important;
           }
 
-          .report-section {
+          .report-sheet .report-section {
+            padding: 2mm 3mm !important;
             break-inside: avoid;
             page-break-inside: avoid;
           }
 
-          table {
+          .report-sheet .report-section:first-of-type {
+            padding-top: 2mm !important;
+          }
+
+          .report-sheet h1 {
+            font-size: 16px !important;
+            line-height: 1.15 !important;
+          }
+
+          .report-sheet h2 {
+            font-size: 11px !important;
+            line-height: 1.15 !important;
+          }
+
+          .report-sheet h3 {
+            margin-top: 0 !important;
+            margin-bottom: 1.5mm !important;
+            font-size: 9px !important;
+            line-height: 1.15 !important;
+          }
+
+          .report-sheet p {
+            line-height: 1.2 !important;
+          }
+
+          .report-sheet img {
+            max-height: 18mm !important;
+            object-fit: contain;
+          }
+
+          .report-sheet .student-passport-frame {
+            width: 20mm !important;
+            height: 24mm !important;
+            overflow: hidden !important;
+          }
+
+          .report-sheet img.student-passport-photo {
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            object-fit: cover !important;
+            object-position: center !important;
+          }
+
+          .report-sheet table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            font-size: 7px !important;
+            line-height: 1.15 !important;
             break-inside: auto;
             page-break-inside: auto;
           }
 
-          tr {
+          .report-sheet th,
+          .report-sheet td {
+            padding: 1mm 1.2mm !important;
+            line-height: 1.15 !important;
+          }
+
+          .report-sheet tr {
             break-inside: avoid;
             page-break-inside: avoid;
           }
 
-          .signature-section {
+          .report-sheet .signature-section {
+            padding: 2mm 3mm !important;
             break-inside: avoid;
             page-break-inside: avoid;
+          }
+
+          .report-sheet .signature-section .border-t-2 {
+            padding-top: 2mm !important;
+          }
+
+          .report-sheet footer {
+            padding: 1.5mm 3mm !important;
+            font-size: 7px !important;
+          }
+
+          .report-sheet .shadow-sm,
+          .report-sheet .shadow-xl {
+            box-shadow: none !important;
+          }
+
+          .report-sheet .min-h-\\[105px\\] {
+            min-height: 0 !important;
+          }
+
+          .report-sheet .gap-8 {
+            gap: 3mm !important;
+          }
+
+          .report-sheet .gap-4 {
+            gap: 2mm !important;
+          }
+
+          .report-sheet .p-4,
+          .report-sheet .p-3 {
+            padding: 1.5mm !important;
+          }
+
+          .report-sheet .mt-5,
+          .report-sheet .pt-5 {
+            margin-top: 2mm !important;
+            padding-top: 2mm !important;
           }
         }
 
@@ -283,7 +388,7 @@ const classStudents = students
                   }}
                   className="inline-flex overflow-hidden rounded-lg"
                 >
-                  <PrintButton />
+                  <PrintButton fileName={`${reportCardData.student.firstName} ${reportCardData.student.middleName ? `${reportCardData.student.middleName} ` : ""}${reportCardData.student.lastName} - Report Card`} />
                 </div>
               )}
             </div>
@@ -514,12 +619,12 @@ const classStudents = students
 
                 {/* Student Passport */}
                 <div className="flex justify-end">
-                  <div className="h-24 w-20 overflow-hidden border-2 border-slate-400 bg-slate-100">
+                  <div className="student-passport-frame h-24 w-20 overflow-hidden border-2 border-slate-400 bg-slate-100">
                     {student.photoUrl ? (
                       <img
                         src={studentPhotoUrl ?? ""}
                         alt={`${student.firstName} ${student.lastName}`}
-                        className="h-full w-full object-cover"
+                        className="student-passport-photo h-full w-full object-cover"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center px-2 text-center text-[10px] font-medium text-slate-500">

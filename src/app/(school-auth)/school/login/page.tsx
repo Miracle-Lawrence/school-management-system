@@ -6,8 +6,15 @@ import SchoolLoginForm from "./components/school-login-form";
 import { signIn } from "@/auth";
 import { getSchoolFromHost } from "@/lib/tenant/school";
 import { resolveImageUrl } from "@/lib/storage/object-storage";
+import { getMaintenanceSettings } from "@/lib/services/maintenance.service";
 
 export default async function SchoolLoginPage() {
+  const maintenance = await getMaintenanceSettings();
+
+  if (maintenance.enabled) {
+    redirect("/maintenance");
+  }
+
   const requestHeaders = await headers();
   const host = requestHeaders.get("host");
 

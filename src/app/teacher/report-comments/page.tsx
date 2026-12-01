@@ -6,6 +6,8 @@ import {
   getReportComment,
   saveReportComment,
 } from "@/lib/services/report-comment.service";
+import { getStudentReportCardData } from "@/lib/services/report-card.service";
+import { getReportConfigurations } from "@/lib/services/report-configuration.service";
 import { db } from "@/prisma/db";
 
 type ReportType = "MID_TERM" | "TERMINAL";
@@ -278,6 +280,57 @@ export default async function TeacherReportCommentsPage({
     ]),
   );
 
+  const configurations = selectedClass && selectedTerm
+    ? (await getReportConfigurations(schoolId))
+        .filter(
+          (configuration) =>
+            configuration.isActive && configuration.reportType === reportType,
+        )
+        .sort((a, b) => a.name.localeCompare(b.name))
+    : [];
+
+  const selectedConfiguration = configurations[0];
+
+  const studentReports = selectedConfiguration && selectedClass && selectedTerm
+    ? await Promise.all(
+        students.map(async (student) => {
+          try {
+            const report = await getStudentReportCardData(
+              schoolId,
+              student.id,
+              selectedClass.id,
+              selectedTerm.id,
+              reportType,
+              selectedConfiguration.id,
+            );
+
+            return {
+              studentId: student.id,
+              report,
+              reportError: null as string | null,
+            };
+          } catch (error) {
+            return {
+              studentId: student.id,
+              report: null,
+              reportError:
+                error instanceof Error
+                  ? error.message
+                  : "Unable to load this student's report.",
+            };
+          }
+        }),
+      )
+    : students.map((student) => ({
+        studentId: student.id,
+        report: null,
+        reportError: "No active report configuration is available for this report type.",
+      }));
+
+  const reportsByStudent = new Map(
+    studentReports.map((item) => [item.studentId, item]),
+  );
+
   return (
     <main className="space-y-6">
       <div>
@@ -428,6 +481,91 @@ export default async function TeacherReportCommentsPage({
                           <p className="font-semibold text-slate-900">
                             {student.lastName}, {student.firstName}
                           </p>
+
+                          {(() => {
+                            const studentReport = reportsByStudent.get(student.id);
+
+                            if (!studentReport?.report) {
+                              return (
+                                <p className="mt-2 rounded-md bg-amber-50 p-2 text-xs text-amber-800">
+                                  {studentReport?.reportError ?? "Report unavailable."}
+                                </p>
+                              );
+                            }
+
+                            const academic = studentReport.report.academic;
+
+                            return (
+                              <div className="mt-3 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                <span className={`rounded-full px-2 py-1 text-xs font-medium ${
+                                  academic.isComplete
+                                    ? "bg-green-100 text-green-800"
+                                    : "bg-amber-100 text-amber-800"
+                                }`}>
+                                  {academic.isComplete ? "Report complete" : "In progress"}
+                                </span>
+
+                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                  <div className="rounded-md bg-white p-2">
+                                    <p className="text-xs text-slate-500">Total</p>
+                                    <p className="font-semibold tabular-nums">{academic.totalScore ?? "—"}</p>
+                                  </div>
+                                  <div className="rounded-md bg-white p-2">
+                                    <p className="text-xs text-slate-500">Average</p>
+                                    <p className="font-semibold tabular-nums">{academic.averageScore ?? "—"}</p>
+                                  </div>
+                                  <div className="rounded-md bg-white p-2">
+                                    <p className="text-xs text-slate-500">Grade</p>
+                                    <p className="font-semibold">{academic.grade ?? "—"}</p>
+                                  </div>
+                                  <div className="rounded-md bg-white p-2">
+                                    <p className="text-xs text-slate-500">Position</p>
+                                    <p className="font-semibold">
+                                      {academic.position == null
+                                        ? "—"
+                                        : `${academic.position}${academic.classSize ? ` / ${academic.classSize}` : ""}`}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    Subject results
+                                  </p>
+                                  {academic.subjects.length > 0 ? (
+                                    <div className="space-y-2">
+                                      {academic.subjects.map((subject) => (
+                                        <div key={subject.subjectId} className="rounded-md bg-white p-2">
+                                          <p className="text-sm font-semibold text-slate-800">
+                                            {subject.subjectName}
+                                          </p>
+                                          {subject.components.map((component) => (
+                                            <p key={component.componentId} className="mt-1 text-xs text-slate-600">
+                                              {component.componentName}: {component.score ?? "—"} / {component.maxScore}
+                                            </p>
+                                          ))}
+                                          {subject.remark && (
+                                            <p className="mt-1 text-xs text-slate-600">
+                                              Remark: {subject.remark}
+                                            </p>
+                                          )}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <p className="text-xs text-slate-500">No subject results available.</p>
+                                  )}
+                                </div>
+
+                                {academic.remark && (
+                                  <p className="text-xs text-slate-700">
+                                    <span className="font-semibold">Overall remark:</span>{" "}
+                                    {academic.remark}
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="px-4 py-3">
                           <textarea

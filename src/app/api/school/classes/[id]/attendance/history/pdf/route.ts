@@ -1,7 +1,7 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import PDFDocument from "pdfkit";
 
-import { requireRole } from "@/lib/auth/authorization";
+import { requireApiRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 
 type RouteContext = {
@@ -11,7 +11,11 @@ type RouteContext = {
 };
 
 export async function GET(request: NextRequest, { params }: RouteContext) {
-  const session = await requireRole(["SCHOOL_OWNER", "SCHOOL_ADMIN"]);
+  const session = await requireApiRole(["SCHOOL_OWNER", "SCHOOL_ADMIN"]);
+
+  if (session instanceof NextResponse) {
+    return session;
+  }
   const schoolId = session.user.schoolId;
 
   if (!schoolId) {

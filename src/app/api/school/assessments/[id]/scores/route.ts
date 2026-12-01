@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireRole } from "@/lib/auth/authorization";
+import { requireApiRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 import {
   getAssessmentById,
@@ -79,11 +79,15 @@ async function authorizeAssessmentAccess(
 }
 
 export async function GET(_request: Request, { params }: RouteContext) {
-  const session = await requireRole([
+  const session = await requireApiRole([
     "SCHOOL_OWNER",
     "SCHOOL_ADMIN",
     "TEACHER",
   ]);
+
+  if (session instanceof NextResponse) {
+    return session;
+  }
 
   const schoolId = session.user.schoolId;
 
@@ -140,11 +144,15 @@ export async function GET(_request: Request, { params }: RouteContext) {
 }
 
 export async function POST(request: Request, { params }: RouteContext) {
-  const session = await requireRole([
+  const session = await requireApiRole([
     "SCHOOL_OWNER",
     "SCHOOL_ADMIN",
     "TEACHER",
   ]);
+
+  if (session instanceof NextResponse) {
+    return session;
+  }
 
   const schoolId = session.user.schoolId;
 

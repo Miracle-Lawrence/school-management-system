@@ -1,5 +1,7 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
+import { getMaintenanceSettings } from "@/lib/services/maintenance.service";
+import { redirect } from "next/navigation";
 
 const services = [
   {
@@ -51,6 +53,12 @@ const values = [
 ];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ contact?: string }> }) {
+  const maintenance = await getMaintenanceSettings();
+
+  if (maintenance.enabled) {
+    redirect("/maintenance");
+  }
+
   const { contact } = await searchParams;
   return (
     <main className="min-h-screen overflow-hidden bg-white text-slate-900">
@@ -78,7 +86,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
       href="#contact"
       className="hidden rounded-full bg-[#102b50] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/10 transition hover:bg-teal-600 md:inline-flex"
     >
-      Start a Project <span aria-hidden="true">↗</span>
+      Start a Project <span aria-hidden="true">?</span>
     </a>
 
     <details className="group relative md:hidden">
@@ -97,7 +105,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <a href="#about" className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-teal-600">About Us</a>
         <a href="#contact" className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-teal-600">Contact Us</a>
         <a href="#contact" className="mt-2 rounded-full bg-[#102b50] px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-teal-600">
-          Start a Project ↗
+          Start a Project ?
         </a>
       </nav>
     </details>
@@ -136,7 +144,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                 href="#contact"
                 className="rounded-full bg-teal-400 px-7 py-4 text-sm font-extrabold text-[#09213a] shadow-xl shadow-teal-950/20 transition hover:-translate-y-1 hover:bg-teal-300"
               >
-                Let's Build Something <span aria-hidden="true">↗</span>
+                Let's Build Something <span aria-hidden="true">?</span>
               </a>
               <a
                 href="#services"
@@ -183,7 +191,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <span className="text-2xl text-teal-300">⌘</span>
+                    <span className="text-2xl text-teal-300">?</span>
                     <p className="mt-3 text-sm font-bold">Creative design</p>
                     <p className="mt-1 text-xs text-slate-400">Built around people</p>
                   </div>
@@ -212,7 +220,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           ].map(([title, description]) => (
             <div key={title} className="flex items-start gap-4">
               <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 font-bold text-teal-700">
-                ✓
+                ?
               </span>
               <div>
                 <h3 className="font-bold text-slate-900">{title}</h3>
@@ -250,7 +258,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                     {service.number}
                   </span>
                   <span className="text-2xl text-slate-300 transition group-hover:text-teal-600">
-                    ↗
+                    ?
                   </span>
                 </div>
                 <h3 className="mt-8 text-xl font-extrabold text-[#102b50] sm:text-2xl">
@@ -293,7 +301,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               href="#contact"
               className="mt-8 inline-flex items-center gap-3 font-bold text-teal-800 transition hover:gap-5"
             >
-              Tell us what you are building <span>→</span>
+              Tell us what you are building <span>?</span>
             </a>
           </div>
 
@@ -446,7 +454,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             </div>
 
             <button type="submit" className="mt-6 w-full rounded-xl bg-[#102b50] px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-blue-950/10 transition hover:bg-teal-700">
-              Submit Enquiry <span aria-hidden="true">↗</span>
+              Submit Enquiry <span aria-hidden="true">?</span>
             </button>
             <p className="mt-4 text-center text-xs leading-5 text-slate-400">
               Your information will only be used to respond to your enquiry.
@@ -477,7 +485,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             <a href="#contact" className="transition hover:text-teal-300">Contact</a>
           </div>
           <p className="text-center text-xs text-slate-500">
-            © {new Date().getFullYear()} MLOEXA STUDIO. All rights reserved.
+            � {new Date().getFullYear()} MLOEXA STUDIO. All rights reserved.
           </p>
         </div>
       </footer>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireRole } from "@/lib/auth/authorization";
+import { requireApiRole } from "@/lib/auth/authorization";
 import {
   createAssessment,
   getAssessments,
@@ -9,7 +9,11 @@ import { createAssessmentSchema } from "@/lib/validation/assessment";
 
 export async function GET(request: Request) {
   try {
-    const session = await requireRole(["SCHOOL_OWNER", "SCHOOL_ADMIN"]);
+    const session = await requireApiRole(["SCHOOL_OWNER", "SCHOOL_ADMIN"]);
+
+    if (session instanceof NextResponse) {
+      return session;
+    }
 
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
@@ -78,7 +82,11 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const session = await requireRole(["SCHOOL_OWNER", "SCHOOL_ADMIN"]);
+    const session = await requireApiRole(["SCHOOL_OWNER", "SCHOOL_ADMIN"]);
+
+    if (session instanceof NextResponse) {
+      return session;
+    }
 
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });

@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 
-import { requireRole } from "@/lib/auth/authorization";
+import { requireApiRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 
 export async function GET(request: Request) {
-  const session = await requireRole(["SCHOOL_OWNER", "SCHOOL_ADMIN"]);
+  const session = await requireApiRole(["SCHOOL_OWNER", "SCHOOL_ADMIN"]);
+
+  if (session instanceof NextResponse) {
+    return session;
+  }
+
   const schoolId = session.user.schoolId;
 
   if (!schoolId) {

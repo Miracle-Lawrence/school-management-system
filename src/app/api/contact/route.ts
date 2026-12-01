@@ -1,7 +1,8 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { db } from "@/prisma/db";
+import { getMaintenanceSettings } from "@/lib/services/maintenance.service";
 
 const contactSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -25,6 +26,15 @@ export async function POST(request: Request) {
     );
 
   try {
+    const maintenance = await getMaintenanceSettings();
+
+    if (maintenance.enabled) {
+      return NextResponse.json(
+        { error: maintenance.message },
+        { status: 503 },
+      );
+    }
+
     const formData = await request.formData();
 
     const parsed = contactSchema.safeParse({

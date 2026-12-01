@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireRole } from "@/lib/auth/authorization";
+import { requireApiRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 import { recordAttendance } from "@/lib/services/attendance.service";
 
@@ -57,7 +57,11 @@ async function canTeacherAccessClass(
 
 export async function GET(request: Request) {
   // Keep authorization outside the database-operation try/catch.
-  const session = await requireRole(["SCHOOL_OWNER", "SCHOOL_ADMIN", "TEACHER"]);
+  const session = await requireApiRole(["SCHOOL_OWNER", "SCHOOL_ADMIN", "TEACHER"]);
+
+  if (session instanceof NextResponse) {
+    return session;
+  }
   const schoolId = session.user.schoolId;
 
   if (!schoolId) {
@@ -190,7 +194,11 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   // Keep authorization outside the database-operation try/catch.
-const session = await requireRole(["SCHOOL_OWNER", "SCHOOL_ADMIN", "TEACHER"]);
+const session = await requireApiRole(["SCHOOL_OWNER", "SCHOOL_ADMIN", "TEACHER"]);
+
+if (session instanceof NextResponse) {
+  return session;
+}
   const schoolId = session.user.schoolId;
 
   if (!schoolId) {

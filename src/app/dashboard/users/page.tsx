@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { hashPassword } from "@/lib/auth/password";
+import { createSchoolOwnerSchema } from "@/lib/validation/school-owner";
+
 import { requireRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 
@@ -13,6 +16,49 @@ type SearchParams = Promise<{
   school?: string;
 }>;
 
+
+async function createPlatformAdmin(formData: FormData) {
+  "use server";
+
+  await requireRole(["PLATFORM_OWNER"]);
+
+  const validation = createSchoolOwnerSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+
+  if (!validation.success) {
+    throw new Error(
+      validation.error.issues[0]?.message ??
+        "Invalid platform administrator information.",
+    );
+  }
+
+  const { name, email, password } = validation.data;
+
+  const existingUser = await db.orm.public.User.where((user) =>
+    user.email.eq(email),
+  ).first();
+
+  if (existingUser) {
+    throw new Error("A user with this email already exists.");
+  }
+
+  const passwordHash = await hashPassword(password);
+
+  await db.orm.public.User.create({
+    name,
+    email,
+    passwordHash,
+    role: "PLATFORM_ADMIN",
+    schoolId: null,
+    isActive: true,
+    mustChangePassword: true,
+  });
+
+  redirect("/dashboard/users");
+}
 
 async function updateUserStatus(formData: FormData) {
   "use server";
@@ -67,7 +113,8 @@ export default async function PlatformUsersPage({
 }: {
   searchParams: SearchParams;
 }) {
-  await requireRole(["PLATFORM_OWNER", "PLATFORM_ADMIN"]);
+  const session = await requireRole(["PLATFORM_OWNER", "PLATFORM_ADMIN"]);
+  const isPlatformOwner = session.user.role === "PLATFORM_OWNER";
 
   const params = await searchParams;
   const query = params.q?.trim().toLowerCase() ?? "";
@@ -138,6 +185,91 @@ export default async function PlatformUsersPage({
           <p className="text-2xl font-bold">{filteredUsers.length}</p>
         </div>
       </div>
+
+      {isPlatformOwner && (
+        <form
+          action={createPlatformAdmin}
+          className="space-y-4 rounded-xl border bg-white p-5"
+        >
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">
+              Create Platform Administrator
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Create an administrator account for managing the platform.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="admin-name"
+                className="mb-1 block text-sm font-medium text-gray-700"
+              >
+                Full name
+              </label>
+              <input
+                id="admin-name"
+                name="name"
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                className="w-full rounded-md border px-3 py-2 text-sm"
+                placeholder="Administrator name"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-email"
+                className="mb-1 block text-sm font-medium text-gray-700"
+              >
+                Email address
+              </label>
+              <input
+                id="admin-email"
+                name="email"
+                type="email"
+                required
+                className="w-full rounded-md border px-3 py-2 text-sm"
+                placeholder="admin@example.com"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="mb-1 block text-sm font-medium text-gray-700"
+              >
+                Temporary password
+              </label>
+              <input
+                id="admin-password"
+                name="password"
+                type="password"
+                required
+                minLength={8}
+                maxLength={100}
+                className="w-full rounded-md border px-3 py-2 text-sm"
+                placeholder="At least 8 characters"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+          >
+            Create Platform Administrator
+          </button>
+
+          <p className="text-xs text-gray-500">
+            The administrator will be required to change this password after
+            signing in.
+          </p>
+        </form>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard label="Total Users" value={users.length} />
@@ -321,7 +453,7 @@ export default async function PlatformUsersPage({
 
                     <td className="px-5 py-4">
                       {user.role === "PLATFORM_OWNER" ||
-                      user.id === Number(/* current session user ID */) ? (
+                      user.id === Number(session.user.id) ? (
                         <span className="text-xs text-gray-400">
                           Protected account
                         </span>

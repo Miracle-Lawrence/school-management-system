@@ -2,10 +2,7 @@ import Link from "next/link";
 
 import { requireRole } from "@/lib/auth/authorization";
 
-import {
-  getAssessments,
-  getAssessmentScores,
-} from "@/lib/services/assessment.service";
+import { getAssessments } from "@/lib/services/assessment.service";
 
 import DeleteAssessmentButton from "./delete-assessment-button";
 
@@ -22,55 +19,98 @@ export default async function AssessmentsPage() {
 
   const assessments = await getAssessments({ schoolId });
 
-  const assessmentsWithProgress = await Promise.all(
-    assessments.map(async (assessment) => {
-      const [classStudents, scores, schoolClass, subject] = await Promise.all([
-        db.orm.public.Student.where((student) =>
-          student.classId.eq(assessment.classId),
-        ).all(),
+  const classIds = [...new Set(assessments.map((assessment) => assessment.classId))];
+  const subjectIds = [...new Set(assessments.map((assessment) => assessment.subjectId))];
+  const assessmentIds = assessments.map((assessment) => assessment.id);
 
-        getAssessmentScores(schoolId, assessment.id),
+  const [students, scores, schoolClasses, subjects] = await Promise.all([
+    classIds.length > 0
+      ? db.orm.public.Student.where((student) =>
+          student.classId.in(classIds),
+        )
+          .where((student) => student.schoolId.eq(schoolId))
+          .all()
+      : Promise.resolve([]),
 
-        db.orm.public.SchoolClass.where((schoolClass) =>
-          schoolClass.id.eq(assessment.classId),
-        ).first(),
+    assessmentIds.length > 0
+      ? db.orm.public.AssessmentScore.where((score) =>
+          score.assessmentId.in(assessmentIds),
+        ).all()
+      : Promise.resolve([]),
 
-        db.orm.public.Subject.where((subject) =>
-          subject.id.eq(assessment.subjectId),
-        ).first(),
-      ]);
+    classIds.length > 0
+      ? db.orm.public.SchoolClass.where((schoolClass) =>
+          schoolClass.id.in(classIds),
+        )
+          .where((schoolClass) => schoolClass.schoolId.eq(schoolId))
+          .all()
+      : Promise.resolve([]),
 
-      const totalStudents = classStudents.filter(
-        (student) => student.schoolId === schoolId,
-      ).length;
+    subjectIds.length > 0
+      ? db.orm.public.Subject.where((subject) =>
+          subject.id.in(subjectIds),
+        )
+          .where((subject) => subject.schoolId.eq(schoolId))
+          .all()
+      : Promise.resolve([]),
+  ]);
 
-      const graded = scores.length;
-      const pending = Math.max(0, totalStudents - graded);
+  const studentsByClass = new Map<number, number>();
 
-      const completion =
-        totalStudents > 0 ? Math.round((graded / totalStudents) * 100) : 0;
+  for (const student of students) {
+    if (student.classId !== null && student.schoolId === schoolId) {
+      studentsByClass.set(
+        student.classId,
+        (studentsByClass.get(student.classId) ?? 0) + 1,
+      );
+    }
+  }
 
-      const status =
-        totalStudents === 0
-          ? "No Students"
-          : graded === 0
-            ? "Not Started"
-            : graded >= totalStudents
-              ? "Completed"
-              : "In Progress";
+  const scoresByAssessment = new Map<number, number>();
 
-      return {
-        ...assessment,
-        className: schoolClass?.name ?? "Unknown Class",
-        subjectName: subject?.name ?? "Unknown Subject",
-        totalStudents,
-        graded,
-        pending,
-        completion,
-        status,
-      };
-    }),
+  for (const score of scores) {
+    scoresByAssessment.set(
+      score.assessmentId,
+      (scoresByAssessment.get(score.assessmentId) ?? 0) + 1,
+    );
+  }
+
+  const classesById = new Map(
+    schoolClasses.map((schoolClass) => [schoolClass.id, schoolClass]),
   );
+
+  const subjectsById = new Map(
+    subjects.map((subject) => [subject.id, subject]),
+  );
+
+  const assessmentsWithProgress = assessments.map((assessment) => {
+    const totalStudents = studentsByClass.get(assessment.classId) ?? 0;
+    const graded = scoresByAssessment.get(assessment.id) ?? 0;
+    const pending = Math.max(0, totalStudents - graded);
+
+    const completion =
+      totalStudents > 0 ? Math.round((graded / totalStudents) * 100) : 0;
+
+    const status =
+      totalStudents === 0
+        ? "No Students"
+        : graded === 0
+          ? "Not Started"
+          : graded >= totalStudents
+            ? "Completed"
+            : "In Progress";
+
+    return {
+      ...assessment,
+      className: classesById.get(assessment.classId)?.name ?? "Unknown Class",
+      subjectName: subjectsById.get(assessment.subjectId)?.name ?? "Unknown Subject",
+      totalStudents,
+      graded,
+      pending,
+      completion,
+      status,
+    };
+  });
 
   return (
     <div className="space-y-6">

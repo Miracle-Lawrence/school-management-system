@@ -15,11 +15,7 @@ const quickLinks = [
     description: "See your class and registered subjects.",
     href: "/student/subjects",
   },
-  {
-    title: "Timetable",
-    description: "Check your school timetable.",
-    href: "/student/timetable",
-  },
+
   {
     title: "Assignments",
     description: "Keep track of your learning tasks.",

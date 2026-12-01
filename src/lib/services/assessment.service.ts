@@ -9,6 +9,7 @@ async function validateAssessmentCategory(
   schoolId: number,
   assessmentCategoryId: number | null | undefined,
   assessmentType: AssessmentType,
+  client: DatabaseClient = db,
 ): Promise<number | null> {
   if (assessmentCategoryId == null) {
     return null;
@@ -18,7 +19,7 @@ async function validateAssessmentCategory(
     throw new Error("Invalid assessment category.");
   }
 
-  const category = await db.orm.public.AssessmentCategory.where((item) =>
+  const category = await client.orm.public.AssessmentCategory.where((item) =>
     item.id.eq(assessmentCategoryId),
   ).first();
 
@@ -54,7 +55,7 @@ type CreateAssessmentInput = {
   assessmentCategoryId?: number | null;
 };
 
-export async function createAssessment(input: CreateAssessmentInput) {
+export async function createAssessment(input: CreateAssessmentInput, client: DatabaseClient = db) {
   const {
     schoolId,
     classId,
@@ -84,7 +85,7 @@ export async function createAssessment(input: CreateAssessmentInput) {
     );
   }
 
-  const schoolClass = await db.orm.public.SchoolClass.where((schoolClass) =>
+  const schoolClass = await client.orm.public.SchoolClass.where((schoolClass) =>
     schoolClass.id.eq(classId),
   ).first();
 
@@ -92,7 +93,7 @@ export async function createAssessment(input: CreateAssessmentInput) {
     throw new Error("Invalid class.");
   }
 
-  const subject = await db.orm.public.Subject.where((subject) =>
+  const subject = await client.orm.public.Subject.where((subject) =>
     subject.id.eq(subjectId),
   ).first();
 
@@ -100,7 +101,7 @@ export async function createAssessment(input: CreateAssessmentInput) {
     throw new Error("Invalid subject.");
   }
 
-  const classSubjects = await db.orm.public.ClassSubject.where((assignment) =>
+  const classSubjects = await client.orm.public.ClassSubject.where((assignment) =>
     assignment.classId.eq(classId),
   ).all();
 
@@ -112,7 +113,7 @@ export async function createAssessment(input: CreateAssessmentInput) {
     throw new Error("This subject is not assigned to this class.");
   }
 
-  const term = await db.orm.public.Term.where((term) =>
+  const term = await client.orm.public.Term.where((term) =>
     term.id.eq(termId),
   ).first();
 
@@ -120,7 +121,7 @@ export async function createAssessment(input: CreateAssessmentInput) {
     throw new Error("Invalid term.");
   }
 
-  const academicSession = await db.orm.public.AcademicSession.where((session) =>
+  const academicSession = await client.orm.public.AcademicSession.where((session) =>
     session.id.eq(term.sessionId),
   ).first();
 
@@ -155,7 +156,7 @@ export async function createAssessment(input: CreateAssessmentInput) {
     }
   }
 
-  const creator = await db.orm.public.User.where((user) =>
+  const creator = await client.orm.public.User.where((user) =>
     user.id.eq(createdById),
   ).first();
 
@@ -167,9 +168,10 @@ export async function createAssessment(input: CreateAssessmentInput) {
     schoolId,
     assessmentCategoryId,
     type,
+    client,
   );
 
-  return db.orm.public.Assessment.create({
+  return client.orm.public.Assessment.create({
     schoolId,
     classId,
     subjectId,
@@ -185,6 +187,117 @@ export async function createAssessment(input: CreateAssessmentInput) {
   });
 }
 
+
+type BulkCreateAssessmentsInput = {
+  schoolId: number;
+  classId: number;
+  subjectIds: number[];
+  termId: number;
+  createdById: number;
+  type: AssessmentType;
+  date?: string;
+  description?: string;
+  categories: Array<{
+    assessmentCategoryId: number;
+    title: string;
+    maxScore: number;
+    weight: number;
+  }>;
+};
+
+export async function createAssessmentsBulk(
+  input: BulkCreateAssessmentsInput,
+) {
+  if (
+    !Array.isArray(input.subjectIds) ||
+    input.subjectIds.length === 0 ||
+    input.subjectIds.some((id) => !Number.isSafeInteger(id) || id <= 0) ||
+    new Set(input.subjectIds).size !== input.subjectIds.length
+  ) {
+    throw new Error("Select at least one valid, unique subject.");
+  }
+
+  if (
+    !Array.isArray(input.categories) ||
+    input.categories.length === 0 ||
+    input.categories.some(
+      (category) =>
+        !Number.isSafeInteger(category.assessmentCategoryId) ||
+        category.assessmentCategoryId <= 0 ||
+        !category.title.trim() ||
+        category.title.trim().length > 100 ||
+        !Number.isFinite(category.maxScore) ||
+        category.maxScore <= 0 ||
+        !Number.isFinite(category.weight) ||
+        category.weight <= 0,
+    ) ||
+    new Set(input.categories.map((category) => category.assessmentCategoryId))
+      .size !== input.categories.length
+  ) {
+    throw new Error("Provide valid, unique assessment categories and scores.");
+  }
+
+  return db.transaction(async (tx) => {
+    const existingAssessments = await tx.orm.public.Assessment.where((item) =>
+      item.schoolId.eq(input.schoolId),
+    ).all();
+
+    const duplicatePairs: string[] = [];
+
+    for (const subjectId of input.subjectIds) {
+      for (const category of input.categories) {
+        const duplicate = existingAssessments.some(
+          (assessment) =>
+            assessment.classId === input.classId &&
+            assessment.subjectId === subjectId &&
+            assessment.termId === input.termId &&
+            assessment.assessmentCategoryId ===
+              category.assessmentCategoryId,
+        );
+
+        if (duplicate) {
+          duplicatePairs.push(
+            `subject ${subjectId}, category ${category.assessmentCategoryId}`,
+          );
+        }
+      }
+    }
+
+    if (duplicatePairs.length > 0) {
+      throw new Error(
+        `Assessments already exist for these subject/category combinations: ${duplicatePairs.join("; ")}. No assessments were created.`,
+      );
+    }
+
+    const createdAssessments = [];
+
+    for (const subjectId of input.subjectIds) {
+      for (const category of input.categories) {
+        const assessment = await createAssessment(
+          {
+            schoolId: input.schoolId,
+            classId: input.classId,
+            subjectId,
+            termId: input.termId,
+            createdById: input.createdById,
+            title: category.title,
+            type: input.type,
+            assessmentCategoryId: category.assessmentCategoryId,
+            maxScore: category.maxScore,
+            weight: category.weight,
+            date: input.date,
+            description: input.description,
+          },
+          tx,
+        );
+
+        createdAssessments.push(assessment);
+      }
+    }
+
+    return createdAssessments;
+  });
+}
 type GetAssessmentsInput = {
   schoolId: number;
   classId?: number;

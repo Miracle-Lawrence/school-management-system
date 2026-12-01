@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/prisma/db";
+import { requireRole } from "@/lib/auth/authorization";
 
 function getStatusStyle(status: string) {
   switch (status) {
@@ -22,6 +23,8 @@ function formatStatus(status: string) {
 }
 
 export default async function SchoolsPage() {
+  const session = await requireRole(["PLATFORM_OWNER", "PLATFORM_ADMIN"]);
+  const isPlatformOwner = session.user.role === "PLATFORM_OWNER";
   const schools = await db.orm.public.School.all();
 
   const activeCount = schools.filter(
@@ -78,6 +81,7 @@ export default async function SchoolsPage() {
           </p>
         </div>
 
+{isPlatformOwner && (
         <Link
           href="/dashboard/schools/new"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#071d3a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#102f55]"
@@ -87,6 +91,7 @@ export default async function SchoolsPage() {
           </span>
           Add School
         </Link>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -127,12 +132,14 @@ export default async function SchoolsPage() {
               Register your first school to begin managing it from the platform
               portal.
             </p>
+{isPlatformOwner && (
             <Link
               href="/dashboard/schools/new"
               className="mt-5 inline-flex rounded-lg bg-[#071d3a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#102f55]"
             >
               Register a School
             </Link>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">

@@ -1,5 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server";
-import { requireRole } from "@/lib/auth/authorization";
+import { NextRequest, NextResponse } from "next/server";
+import { requireApiRole } from "@/lib/auth/authorization";
 import { db } from "@/prisma/db";
 
 type RouteContext = {
@@ -11,7 +11,11 @@ export async function PATCH(
   context: RouteContext,
 ) {
   try {
-    const auth = await requireRole(["TEACHER"]);
+    const auth = await requireApiRole(["TEACHER"]);
+
+    if (auth instanceof NextResponse) {
+      return auth;
+    }
     const schoolId = Number(auth.user.schoolId);
     const userId = Number(auth.user.id);
 

@@ -1,0 +1,611 @@
+[
+  {
+    "id": "table.PlatformAdminCommission",
+    "label": "Create table \"PlatformAdminCommission\"",
+    "summary": "Creates table \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PlatformAdminCommission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PlatformAdminCommission\"",
+        "sql": "CREATE TABLE \"public\".\"PlatformAdminCommission\" (\n  \"adminId\" int4 NOT NULL,\n  \"commissionAmount\" numeric NOT NULL,\n  \"commissionRate\" numeric NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"currency\" text DEFAULT 'NGN' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"paidAt\" timestamptz,\n  \"paidById\" int4,\n  \"paymentAmount\" numeric NOT NULL,\n  \"paymentId\" int4 NOT NULL,\n  \"schoolId\" int4 NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"PlatformAdminCommission_status_check_50d0035a\" CHECK (\"status\" IN ('PENDING', 'PAID'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PlatformAdminCommission\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.PlatformSetting.commissionRate",
+    "label": "Add column \"commissionRate\" to \"PlatformSetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "commissionRate",
+        "table": "PlatformSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"commissionRate\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PlatformSetting",
+          "commissionRate"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"commissionRate\"",
+        "sql": "ALTER TABLE \"public\".\"PlatformSetting\" ADD COLUMN \"commissionRate\" numeric DEFAULT '0'::numeric NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"commissionRate\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PlatformSetting",
+          "commissionRate"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.School.referredByAdminId",
+    "label": "Add column \"referredByAdminId\" to \"School\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "referredByAdminId",
+        "table": "School"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"referredByAdminId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "School",
+          "referredByAdminId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"referredByAdminId\"",
+        "sql": "ALTER TABLE \"public\".\"School\" ADD COLUMN \"referredByAdminId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"referredByAdminId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "School",
+          "referredByAdminId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PlatformAdminCommission.PlatformAdminCommission_paymentId_key",
+    "label": "Add unique constraint on \"PlatformAdminCommission\" (paymentId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PlatformAdminCommission_paymentId_key",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PlatformAdminCommission_paymentId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_paymentId_key",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PlatformAdminCommission_paymentId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PlatformAdminCommission\" ADD CONSTRAINT \"PlatformAdminCommission_paymentId_key\" UNIQUE (\"paymentId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"PlatformAdminCommission_paymentId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_paymentId_key",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlatformAdminCommission.PlatformAdminCommission_adminId_idx_530179db",
+    "label": "Create index \"PlatformAdminCommission_adminId_idx_530179db\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlatformAdminCommission_adminId_idx_530179db",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlatformAdminCommission_adminId_idx_530179db\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_adminId_idx_530179db\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlatformAdminCommission_adminId_idx_530179db\"",
+        "sql": "CREATE INDEX \"PlatformAdminCommission_adminId_idx_530179db\" ON \"public\".\"PlatformAdminCommission\" (\"adminId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlatformAdminCommission_adminId_idx_530179db\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_adminId_idx_530179db\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlatformAdminCommission.PlatformAdminCommission_adminId_status_idx_ec4292c5",
+    "label": "Create index \"PlatformAdminCommission_adminId_status_idx_ec4292c5\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlatformAdminCommission_adminId_status_idx_ec4292c5",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlatformAdminCommission_adminId_status_idx_ec4292c5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_adminId_status_idx_ec4292c5\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlatformAdminCommission_adminId_status_idx_ec4292c5\"",
+        "sql": "CREATE INDEX \"PlatformAdminCommission_adminId_status_idx_ec4292c5\" ON \"public\".\"PlatformAdminCommission\" (\"adminId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlatformAdminCommission_adminId_status_idx_ec4292c5\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_adminId_status_idx_ec4292c5\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlatformAdminCommission.PlatformAdminCommission_paidById_idx_406e50ef",
+    "label": "Create index \"PlatformAdminCommission_paidById_idx_406e50ef\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlatformAdminCommission_paidById_idx_406e50ef",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlatformAdminCommission_paidById_idx_406e50ef\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_paidById_idx_406e50ef\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlatformAdminCommission_paidById_idx_406e50ef\"",
+        "sql": "CREATE INDEX \"PlatformAdminCommission_paidById_idx_406e50ef\" ON \"public\".\"PlatformAdminCommission\" (\"paidById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlatformAdminCommission_paidById_idx_406e50ef\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_paidById_idx_406e50ef\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlatformAdminCommission.PlatformAdminCommission_schoolId_idx_82b454d7",
+    "label": "Create index \"PlatformAdminCommission_schoolId_idx_82b454d7\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlatformAdminCommission_schoolId_idx_82b454d7",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlatformAdminCommission_schoolId_idx_82b454d7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_schoolId_idx_82b454d7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlatformAdminCommission_schoolId_idx_82b454d7\"",
+        "sql": "CREATE INDEX \"PlatformAdminCommission_schoolId_idx_82b454d7\" ON \"public\".\"PlatformAdminCommission\" (\"schoolId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlatformAdminCommission_schoolId_idx_82b454d7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_schoolId_idx_82b454d7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlatformAdminCommission.PlatformAdminCommission_status_createdAt_idx_58610442",
+    "label": "Create index \"PlatformAdminCommission_status_createdAt_idx_58610442\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlatformAdminCommission_status_createdAt_idx_58610442",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlatformAdminCommission_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_status_createdAt_idx_58610442\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlatformAdminCommission_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"PlatformAdminCommission_status_createdAt_idx_58610442\" ON \"public\".\"PlatformAdminCommission\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlatformAdminCommission_status_createdAt_idx_58610442\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlatformAdminCommission_status_createdAt_idx_58610442\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.School.School_referredByAdminId_idx_b3ab38b0",
+    "label": "Create index \"School_referredByAdminId_idx_b3ab38b0\" on \"School\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "School_referredByAdminId_idx_b3ab38b0",
+        "table": "School"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"School_referredByAdminId_idx_b3ab38b0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"School_referredByAdminId_idx_b3ab38b0\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"School_referredByAdminId_idx_b3ab38b0\"",
+        "sql": "CREATE INDEX \"School_referredByAdminId_idx_b3ab38b0\" ON \"public\".\"School\" (\"referredByAdminId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"School_referredByAdminId_idx_b3ab38b0\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"School_referredByAdminId_idx_b3ab38b0\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlatformAdminCommission.PlatformAdminCommission_adminId_fkey",
+    "label": "Add foreign key \"PlatformAdminCommission_adminId_fkey\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlatformAdminCommission_adminId_fkey",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlatformAdminCommission_adminId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_adminId_fkey",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlatformAdminCommission_adminId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlatformAdminCommission\"\nADD CONSTRAINT \"PlatformAdminCommission_adminId_fkey\"\nFOREIGN KEY (\"adminId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlatformAdminCommission_adminId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_adminId_fkey",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlatformAdminCommission.PlatformAdminCommission_schoolId_fkey",
+    "label": "Add foreign key \"PlatformAdminCommission_schoolId_fkey\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlatformAdminCommission_schoolId_fkey",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlatformAdminCommission_schoolId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_schoolId_fkey",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlatformAdminCommission_schoolId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlatformAdminCommission\"\nADD CONSTRAINT \"PlatformAdminCommission_schoolId_fkey\"\nFOREIGN KEY (\"schoolId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlatformAdminCommission_schoolId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_schoolId_fkey",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlatformAdminCommission.PlatformAdminCommission_paymentId_fkey",
+    "label": "Add foreign key \"PlatformAdminCommission_paymentId_fkey\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlatformAdminCommission_paymentId_fkey",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlatformAdminCommission_paymentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_paymentId_fkey",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlatformAdminCommission_paymentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlatformAdminCommission\"\nADD CONSTRAINT \"PlatformAdminCommission_paymentId_fkey\"\nFOREIGN KEY (\"paymentId\")\nREFERENCES \"public\".\"PlatformSubscriptionPayment\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlatformAdminCommission_paymentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_paymentId_fkey",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlatformAdminCommission.PlatformAdminCommission_paidById_fkey",
+    "label": "Add foreign key \"PlatformAdminCommission_paidById_fkey\" on \"PlatformAdminCommission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlatformAdminCommission_paidById_fkey",
+        "table": "PlatformAdminCommission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlatformAdminCommission_paidById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_paidById_fkey",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlatformAdminCommission_paidById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlatformAdminCommission\"\nADD CONSTRAINT \"PlatformAdminCommission_paidById_fkey\"\nFOREIGN KEY (\"paidById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlatformAdminCommission_paidById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlatformAdminCommission_paidById_fkey",
+          "public",
+          "\"public\".\"PlatformAdminCommission\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.School.School_referredByAdminId_fkey",
+    "label": "Add foreign key \"School_referredByAdminId_fkey\" on \"School\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "School_referredByAdminId_fkey",
+        "table": "School"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"School_referredByAdminId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "School_referredByAdminId_fkey",
+          "public",
+          "\"public\".\"School\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"School_referredByAdminId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"School\"\nADD CONSTRAINT \"School_referredByAdminId_fkey\"\nFOREIGN KEY (\"referredByAdminId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"School_referredByAdminId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "School_referredByAdminId_fkey",
+          "public",
+          "\"public\".\"School\""
+        ]
+      }
+    ]
+  }
+]

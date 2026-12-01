@@ -1,4 +1,4 @@
-﻿import { randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { db } from "@/prisma/db";
 
 function toKobo(value: number): number {
@@ -336,6 +336,63 @@ export async function recordPlatformPayment(input: {
       platformBrandSnapshot: lockedInvoice.platformBrandSnapshot,
     });
 
+    const school = await tx.orm.public.School.where({
+      id: lockedInvoice.schoolId,
+    }).first();
+
+    if (!school) {
+      throw new Error("School associated with this invoice was not found.");
+    }
+
+    if (school.referredByAdminId !== null) {
+      const settingsList = await tx.orm.public.PlatformSetting.all();
+      const rawCommissionRate = String(
+        settingsList[0]?.commissionRate ?? "0",
+      );
+
+      if (!/^\d+(?:\.\d{1,2})?$/.test(rawCommissionRate)) {
+        throw new Error("Platform commission rate is invalid.");
+      }
+
+      const [wholePart, fractionPart = ""] = rawCommissionRate.split(".");
+      const commissionRateHundredths =
+        Number(wholePart) * 100 +
+        Number(fractionPart.padEnd(2, "0"));
+
+      if (
+        !Number.isSafeInteger(commissionRateHundredths) ||
+        commissionRateHundredths < 0 ||
+        commissionRateHundredths > 10000
+      ) {
+        throw new Error("Platform commission rate is outside the valid range.");
+      }
+
+      if (commissionRateHundredths > 0) {
+        const baseCommissionKobo =
+          Math.floor(amountKobo / 10000) * commissionRateHundredths;
+        const remainderCommissionKobo = Math.round(
+          ((amountKobo % 10000) * commissionRateHundredths) / 10000,
+        );
+        const commissionAmountKobo =
+          baseCommissionKobo + remainderCommissionKobo;
+
+        if (!Number.isSafeInteger(commissionAmountKobo)) {
+          throw new Error("Calculated commission amount is invalid.");
+        }
+
+        if (commissionAmountKobo > 0) {
+          await tx.orm.public.PlatformAdminCommission.create({
+            adminId: school.referredByAdminId,
+            schoolId: lockedInvoice.schoolId,
+            paymentId: payment.id,
+            paymentAmount: (amountKobo / 100).toFixed(2),
+            commissionRate: (commissionRateHundredths / 100).toFixed(2),
+            commissionAmount: (commissionAmountKobo / 100).toFixed(2),
+            updatedAt: now,
+          });
+        }
+      }
+    }
     const newPaidKobo = confirmedKobo + amountKobo;
     const newOutstandingKobo = totalKobo - newPaidKobo;
     const newStatus =

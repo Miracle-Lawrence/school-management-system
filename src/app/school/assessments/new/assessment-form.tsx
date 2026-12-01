@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import BulkAssessmentForm from "./bulk-assessment-form";
 
 type ClassOption = {
   id: number;
@@ -64,7 +65,7 @@ type AssessmentFormProps = {
   };
 };
 
-export default function AssessmentForm({
+function SingleAssessmentForm({
   classes,
   subjects,
   assignments,
@@ -492,5 +493,56 @@ export default function AssessmentForm({
         </button>
       </div>
     </form>
+  );
+}
+export default function AssessmentForm(props: AssessmentFormProps) {
+  const [creationMode, setCreationMode] = useState<"single" | "bulk">("single");
+
+  if (props.assessment) {
+    return <SingleAssessmentForm {...props} />;
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2 rounded-xl border border-gray-200 bg-white p-2">
+        <button
+          type="button"
+          onClick={() => setCreationMode("single")}
+          aria-pressed={creationMode === "single"}
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+            creationMode === "single"
+              ? "bg-blue-600 text-white"
+              : "text-gray-600 hover:bg-gray-100"
+          }`}
+        >
+          Single Assessment
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setCreationMode("bulk")}
+          aria-pressed={creationMode === "bulk"}
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+            creationMode === "bulk"
+              ? "bg-blue-600 text-white"
+              : "text-gray-600 hover:bg-gray-100"
+          }`}
+        >
+          Bulk Create
+        </button>
+      </div>
+
+      {creationMode === "bulk" ? (
+        <BulkAssessmentForm
+          classes={props.classes}
+          subjects={props.subjects}
+          assignments={props.assignments}
+          terms={props.terms}
+          categories={props.categories}
+        />
+      ) : (
+        <SingleAssessmentForm {...props} />
+      )}
+    </div>
   );
 }
