@@ -485,7 +485,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             <a href="#contact" className="transition hover:text-teal-300">Contact</a>
           </div>
           <p className="text-center text-xs text-slate-500">
-            © {new Date().getFullYear()} MLOEXA STUDIO. All rights reserved.
+            Â© {new Date().getFullYear()} MLOEXA STUDIO. All rights reserved.
           </p>
         </div>
       </footer>
