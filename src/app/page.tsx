@@ -52,6 +52,8 @@ const values = [
   },
 ];
 
+export const dynamic = "force-dynamic";
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ contact?: string }> }) {
   const maintenance = await getMaintenanceSettings();
 
